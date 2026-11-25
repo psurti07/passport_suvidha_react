@@ -129,7 +129,7 @@ export function Navbar() {
               href="/apply-passport"
               aria-label="Start passport application"
             >
-              Apply Now
+              Get Passport Consultation
             </Link>
           </Button>
         </div>
@@ -221,7 +221,7 @@ export function Navbar() {
                   aria-label="Start passport application"
                 >
                   <Button className="w-full bg-gradient-to-r from-gold to-gold/80 text-navy hover:opacity-90 rounded-full modern-button transform hover:scale-105 transition-all duration-200">
-                    Apply Now
+                    Get Passport Consultation
                   </Button>
                 </Link>
               </div>

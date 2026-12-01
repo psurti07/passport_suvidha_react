@@ -1,5 +1,5 @@
-import FacebookPixel from '@/components/FacebookPixel';
-import GoogleTagManager from '@/components/GoogleTagManager';
+import FacebookPixel from "@/components/FacebookPixel";
+import GoogleTagManager from "@/components/GoogleTagManager";
 
 /**
  * The original application's tracking (GA4, Google Ads, GTM, Meta Pixel), mounted once
@@ -11,7 +11,7 @@ import GoogleTagManager from '@/components/GoogleTagManager';
  * NEXT_PUBLIC_API_BASE_URL. See docs/TRACKING_INTEGRATION.md.
  */
 export function Tracking() {
-  if (process.env.NEXT_PUBLIC_ENABLE_TRACKING !== 'true') return null;
+  if (process.env.NEXT_PUBLIC_ENABLE_TRACKING !== "true") return null;
   return (
     <>
       {process.env.NEXT_PUBLIC_API_BASE_URL ? <FacebookPixel /> : null}

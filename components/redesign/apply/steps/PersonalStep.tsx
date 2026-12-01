@@ -1,84 +1,145 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { ChoiceGroup, SelectField, TextAreaField, TextField } from '@/components/redesign/forms/Field';
-import { FieldSection, StepFrame } from '@/components/redesign/apply/StepFrame';
-import { APPLY_CONTENT } from '@/lib/redesign/config/applyContent';
-import { ORGANISATION_REQUIRED_FOR, educationOptions, employmentOptions, genderOptions, stateOptions } from '@/lib/redesign/data/applyOptions';
-import { applicationAdapter } from '@/lib/redesign/services/applicationService';
-import { useSubmitLock, type ApplyWizard } from '@/lib/redesign/hooks/useApplyWizard';
-import { useStepForm } from '@/lib/redesign/hooks/useStepForm';
-import { pinLookupHint, usePinLookup } from '@/lib/redesign/hooks/usePinLookup';
-import { personalSchema } from '@/lib/redesign/utils/applyValidation';
-import type { PersonalDetails, PoliceStation } from '@/lib/redesign/types/application';
-import type { PinLookup } from '@/lib/redesign/hooks/usePinLookup';
+import { useEffect, useState } from "react";
+import {
+  ChoiceGroup,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "@/components/redesign/forms/Field";
+import { FieldSection, StepFrame } from "@/components/redesign/apply/StepFrame";
+import { APPLY_CONTENT } from "@/lib/redesign/config/applyContent";
+import {
+  ORGANISATION_REQUIRED_FOR,
+  educationOptions,
+  employmentOptions,
+  genderOptions,
+  stateOptions,
+} from "@/lib/redesign/data/applyOptions";
+import { applicationAdapter } from "@/lib/redesign/services/applicationService";
+import {
+  useSubmitLock,
+  type ApplyWizard,
+} from "@/lib/redesign/hooks/useApplyWizard";
+import { useStepForm } from "@/lib/redesign/hooks/useStepForm";
+import { pinLookupHint, usePinLookup } from "@/lib/redesign/hooks/usePinLookup";
+import { personalSchema } from "@/lib/redesign/utils/applyValidation";
+import type {
+  PersonalDetails,
+  PoliceStation,
+} from "@/lib/redesign/types/application";
+import type { PinLookup } from "@/lib/redesign/hooks/usePinLookup";
 
 /** Digits → DD/MM/YYYY as the visitor types. */
 function formatDob(raw: string) {
-  const d = raw.replace(/\D/g, '').slice(0, 8);
+  const d = raw.replace(/\D/g, "").slice(0, 8);
   if (d.length <= 2) return d;
   if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
   return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
 }
 
-const digits = (v: string, n: number) => v.replace(/\D/g, '').slice(0, n);
+const digits = (v: string, n: number) => v.replace(/\D/g, "").slice(0, n);
 
-type Stations = { pin: string; state: 'idle' | 'loading' | 'ready' | 'error'; list: PoliceStation[] };
+type Stations = {
+  location: string;
+  state: "idle" | "loading" | "ready" | "error";
+  list: PoliceStation[];
+};
 
 export function PersonalStep({ wizard }: { wizard: ApplyWizard }) {
   const values = wizard.data.personal;
   const { updatePersonal } = wizard;
-  const form = useStepForm<PersonalDetails>(values, personalSchema, wizard.updatePersonal);
+  const form = useStepForm<PersonalDetails>(
+    values,
+    personalSchema,
+    wizard.updatePersonal,
+  );
   const { busy, run } = useSubmitLock();
   const [alert, setAlert] = useState<string | null>(null);
-  const [stations, setStations] = useState<Stations>({ pin: '', state: 'idle', list: [] });
+  const [stations, setStations] = useState<Stations>({
+    location: "",
+    state: "idle",
+    list: [],
+  });
 
-  // Police stations depend on the current-address PIN code
-  const pin = /^[1-9]\d{5}$/.test(values.zipCode) ? values.zipCode : '';
+  // Police stations depend on the current-address city and state.
+  const city = values.city.trim();
+
   useEffect(() => {
-    if (!pin) {
-      setStations({ pin: '', state: 'idle', list: [] });
+    if (!city) {
+      setStations({
+        location: "",
+        state: "idle",
+        list: [],
+      });
       return;
     }
-    let live = true;
-    setStations((s) => ({ ...s, pin, state: 'loading' }));
-    void applicationAdapter.getPoliceStations(pin).then((res) => {
-      if (!live) return;
-      setStations({ pin, state: res.ok ? 'ready' : 'error', list: res.ok ? res.data : [] });
+
+    let cancelled = false;
+
+    setStations({
+      location: city,
+      state: "loading",
+      list: [],
     });
+
+    applicationAdapter.getPoliceStations(city).then((result) => {
+      if (cancelled) return;
+
+      setStations({
+        location: city,
+        state: result.ok ? "ready" : "error",
+        list: result.ok ? result.data : [],
+      });
+    });
+
     return () => {
-      live = false;
+      cancelled = true;
     };
-  }, [pin]);
+  }, [city]);
 
   // Drop a selected station that is not in the list for the new PIN code
   useEffect(() => {
-    if (stations.state === 'ready' && values.policeStationName && !stations.list.some((s) => s.name === values.policeStationName)) {
-      updatePersonal({ policeStationName: '' });
+    if (
+      stations.state === "ready" &&
+      values.policeStationName &&
+      !stations.list.some((s) => s.name === values.policeStationName)
+    ) {
+      updatePersonal({ policeStationName: "" });
     }
   }, [stations, values.policeStationName, updatePersonal]);
 
-  const stationPlaceholder = !pin
-    ? 'Enter a valid PIN code first'
-    : stations.state === 'loading'
-      ? 'Loading police stations…'
-      : stations.state === 'error'
-        ? 'Could not load — please try again'
+  const stationPlaceholder = !city
+    ? "Enter your city first"
+    : stations.state === "loading"
+      ? "Loading police stations…"
+      : stations.state === "error"
+        ? "Could not load — please try again"
         : stations.list.length
-          ? 'Select police station'
-          : 'No stations found for this PIN code';
+          ? "Select police station"
+          : "No stations found for this city";
 
-  const editing = wizard.editing === 'personal';
+  const editing = wizard.editing === "personal";
 
   // City and state from the PIN code; values the visitor typed are never overwritten
-  const currentPin = usePinLookup(values.zipCode, values.city, values.state, (p) => {
-    if (p.city !== undefined) form.set('city', p.city);
-    if (p.state !== undefined) form.set('state', p.state);
-  });
-  const permanentPin = usePinLookup(values.isAddressPermanent === 'no' ? values.permanentPinCode : '', values.permanentCity, values.permanentState, (p) => {
-    if (p.city !== undefined) form.set('permanentCity', p.city);
-    if (p.state !== undefined) form.set('permanentState', p.state);
-  });
+  const currentPin = usePinLookup(
+    values.zipCode,
+    values.city,
+    values.state,
+    (p) => {
+      if (p.city !== undefined) form.set("city", p.city);
+      if (p.state !== undefined) form.set("state", p.state);
+    },
+  );
+  const permanentPin = usePinLookup(
+    values.isAddressPermanent === "no" ? values.permanentPinCode : "",
+    values.permanentCity,
+    values.permanentState,
+    (p) => {
+      if (p.city !== undefined) form.set("permanentCity", p.city);
+      if (p.state !== undefined) form.set("permanentState", p.state);
+    },
+  );
 
   // Opened because a change elsewhere made this section invalid: show what needs attention
   useEffect(() => {
@@ -89,9 +150,12 @@ export function PersonalStep({ wizard }: { wizard: ApplyWizard }) {
   const onSubmit = () => {
     setAlert(null);
     if (!form.validate()) return;
-    if (editing && !wizard.sectionChanged('personal')) return wizard.completeEdit();
+    if (editing && !wizard.sectionChanged("personal"))
+      return wizard.completeEdit();
     void run(async () => {
-      const res = await applicationAdapter.savePersonalDetails(values, { isPsGovEmp: wizard.data.family.isPsGovEmp });
+      const res = await applicationAdapter.savePersonalDetails(values, {
+        isPsGovEmp: wizard.data.family.isPsGovEmp,
+      });
       if (res.ok) wizard.next();
       else {
         setAlert(res.message);
@@ -100,7 +164,9 @@ export function PersonalStep({ wizard }: { wizard: ApplyWizard }) {
     });
   };
 
-  const needsOrganisation = ORGANISATION_REQUIRED_FOR.includes(values.employmentType);
+  const needsOrganisation = ORGANISATION_REQUIRED_FOR.includes(
+    values.employmentType,
+  );
 
   return (
     <StepFrame
@@ -112,13 +178,22 @@ export function PersonalStep({ wizard }: { wizard: ApplyWizard }) {
       submitLabel={editing ? APPLY_CONTENT.edit.saveLabel : undefined}
       busy={busy}
       busyLabel="Saving…"
-      alert={alert ? { tone: 'error', message: alert } : null}
+      alert={alert ? { tone: "error", message: alert } : null}
       formRef={form.formRef}
       errorCount={form.errorCount}
     >
       <div className="space-y-6">
         <FieldSection title="Current address">
-          <TextAreaField label="Address" autoComplete="street-address" placeholder="House no., building, street, area" required maxLength={250} rows={3} className="!min-h-[6.75rem]" {...form.field('address')} />
+          <TextAreaField
+            label="Address"
+            autoComplete="street-address"
+            placeholder="House no., building, street, area"
+            required
+            maxLength={250}
+            rows={3}
+            className="!min-h-[6.75rem]"
+            {...form.field("address")}
+          />
           <div className="grid gap-4 sm:grid-cols-3">
             <TextField
               label="PIN code"
@@ -128,35 +203,88 @@ export function PersonalStep({ wizard }: { wizard: ApplyWizard }) {
               required
               maxLength={6}
               hint={pinLookupHint(currentPin)}
-              {...form.field('zipCode')}
-              onChange={(e) => form.set('zipCode', digits(e.target.value, 6))}
+              {...form.field("zipCode")}
+              onChange={(e) => {
+                const nextPin = digits(e.target.value, 6);
+                if (nextPin.length === 6 && nextPin !== values.zipCode) {
+                  form.set("city", "");
+                  form.set("state", "");
+                }
+
+                form.set("zipCode", nextPin);
+              }}
             />
-            <TextField label="City" autoComplete="address-level2" placeholder="City" required maxLength={100} {...form.field('city')} />
-            <SelectField label="State" autoComplete="address-level1" required placeholder="Select state" options={stateOptions} {...form.field('state')} />
+            <TextField
+              label="City"
+              autoComplete="address-level2"
+              placeholder="City"
+              required
+              maxLength={100}
+              {...form.field("city")}
+            />
+            <SelectField
+              label="State"
+              autoComplete="address-level1"
+              required
+              placeholder="Select state"
+              options={stateOptions}
+              {...form.field("state")}
+            />
           </div>
-          <CityChoices lookup={currentPin} value={values.city} onPick={(c) => form.set('city', c)} />
-          <SelectField
+          <CityChoices
+            lookup={currentPin}
+            value={values.city}
+            onPick={(c) => form.set("city", c)}
+          />
+          <TextField
             label="Nearest police station"
             required
-            placeholder={stationPlaceholder}
-            options={stations.list.map((s) => ({ value: s.name, label: s.name }))}
-            disabled={stations.state !== 'ready' || stations.list.length === 0}
-            {...form.field('policeStationName')}
+            placeholder={
+              stations.state === "loading"
+                ? "Loading stations... You can also type"
+                : stations.state === "ready" && stations.list.length > 0
+                  ? "Select or type police station name"
+                  : "Enter police station name"
+            }
+            maxLength={150}
+            list="police-station-options"
+            {...form.field("policeStationName")}
           />
+
+          <datalist id="police-station-options">
+            {stations.list.map((station) => (
+              <option key={station.id} value={station.name} />
+            ))}
+          </datalist>
+
+          {stations.state === "error" && (
+            <p className="text-small text-ink-500">
+              Police stations could not be loaded. Please enter the station name
+              manually.
+            </p>
+          )}
           <ChoiceGroup
             legend="Is this also your permanent address?"
             required
             options={[
-              { value: 'yes', label: 'Yes' },
-              { value: 'no', label: 'No' },
+              { value: "yes", label: "Yes" },
+              { value: "no", label: "No" },
             ]}
-            {...form.choice('isAddressPermanent')}
+            {...form.choice("isAddressPermanent")}
           />
         </FieldSection>
 
-        {values.isAddressPermanent === 'no' && (
+        {values.isAddressPermanent === "no" && (
           <FieldSection title="Permanent address">
-            <TextAreaField label="Permanent address" placeholder="House no., building, street, area" required maxLength={250} rows={3} className="!min-h-[6.75rem]" {...form.field('permanentAddress')} />
+            <TextAreaField
+              label="Permanent address"
+              placeholder="House no., building, street, area"
+              required
+              maxLength={250}
+              rows={3}
+              className="!min-h-[6.75rem]"
+              {...form.field("permanentAddress")}
+            />
             <div className="grid gap-4 sm:grid-cols-3">
               <TextField
                 label="PIN code"
@@ -165,19 +293,53 @@ export function PersonalStep({ wizard }: { wizard: ApplyWizard }) {
                 required
                 maxLength={6}
                 hint={pinLookupHint(permanentPin)}
-                {...form.field('permanentPinCode')}
-                onChange={(e) => form.set('permanentPinCode', digits(e.target.value, 6))}
+                {...form.field("permanentPinCode")}
+                onChange={(e) => {
+                  const nextPin = digits(e.target.value, 6);
+
+                  if (
+                    nextPin.length === 6 &&
+                    nextPin !== values.permanentPinCode
+                  ) {
+                    form.set("permanentCity", "");
+                    form.set("permanentState", "");
+                  }
+
+                  form.set("permanentPinCode", nextPin);
+                }}
               />
-              <TextField label="City" placeholder="City" required maxLength={100} {...form.field('permanentCity')} />
-              <SelectField label="State" required placeholder="Select state" options={stateOptions} {...form.field('permanentState')} />
+              <TextField
+                label="City"
+                placeholder="City"
+                required
+                maxLength={100}
+                {...form.field("permanentCity")}
+              />
+              <SelectField
+                label="State"
+                required
+                placeholder="Select state"
+                options={stateOptions}
+                {...form.field("permanentState")}
+              />
             </div>
-            <CityChoices lookup={permanentPin} value={values.permanentCity} onPick={(c) => form.set('permanentCity', c)} />
+            <CityChoices
+              lookup={permanentPin}
+              value={values.permanentCity}
+              onPick={(c) => form.set("permanentCity", c)}
+            />
           </FieldSection>
         )}
 
         <FieldSection title="About you">
           <div className="grid gap-4 sm:grid-cols-2">
-            <SelectField label="Gender" required placeholder="Select gender" options={genderOptions} {...form.field('gender')} />
+            <SelectField
+              label="Gender"
+              required
+              placeholder="Select gender"
+              options={genderOptions}
+              {...form.field("gender")}
+            />
             <TextField
               label="Date of birth"
               inputMode="numeric"
@@ -185,21 +347,60 @@ export function PersonalStep({ wizard }: { wizard: ApplyWizard }) {
               placeholder="DD/MM/YYYY"
               required
               maxLength={10}
-              {...form.field('dateOfBirth')}
-              onChange={(e) => form.set('dateOfBirth', formatDob(e.target.value))}
+              {...form.field("dateOfBirth")}
+              onChange={(e) =>
+                form.set("dateOfBirth", formatDob(e.target.value))
+              }
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
-            <TextField label="Birth city / village / town" placeholder="City, village or town" required maxLength={100} {...form.field('birthCity')} />
-            <TextField label="Birth district" placeholder="District" required maxLength={100} {...form.field('birthDistrict')} />
-            <SelectField label="Birth state" required placeholder="Select state" options={stateOptions} {...form.field('birthState')} />
+            <TextField
+              label="Birth city / village / town"
+              placeholder="City, village or town"
+              required
+              maxLength={100}
+              {...form.field("birthCity")}
+            />
+            <TextField
+              label="Birth district"
+              placeholder="District"
+              required
+              maxLength={100}
+              {...form.field("birthDistrict")}
+            />
+            <SelectField
+              label="Birth state"
+              required
+              placeholder="Select state"
+              options={stateOptions}
+              {...form.field("birthState")}
+            />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <SelectField label="Education" required placeholder="Select education" options={educationOptions} {...form.field('educationQualification')} />
-            <SelectField label="Employment type" required placeholder="Select employment" options={employmentOptions} {...form.field('employmentType')} />
+            <SelectField
+              label="Education"
+              required
+              placeholder="Select education"
+              options={educationOptions}
+              {...form.field("educationQualification")}
+            />
+            <SelectField
+              label="Employment type"
+              required
+              placeholder="Select employment"
+              options={employmentOptions}
+              {...form.field("employmentType")}
+            />
           </div>
           {needsOrganisation && (
-            <TextField label="Organisation name" autoComplete="organization" placeholder="Employer / organisation" required maxLength={150} {...form.field('organisationName')} />
+            <TextField
+              label="Organisation name"
+              autoComplete="organization"
+              placeholder="Employer / organisation"
+              required
+              maxLength={150}
+              {...form.field("organisationName")}
+            />
           )}
         </FieldSection>
       </div>
@@ -208,7 +409,15 @@ export function PersonalStep({ wizard }: { wizard: ApplyWizard }) {
 }
 
 /** Other districts the PIN code belongs to, offered when the lookup is ambiguous. */
-function CityChoices({ lookup, value, onPick }: { lookup: PinLookup; value: string; onPick: (city: string) => void }) {
+function CityChoices({
+  lookup,
+  value,
+  onPick,
+}: {
+  lookup: PinLookup;
+  value: string;
+  onPick: (city: string) => void;
+}) {
   const others = lookup.cities.filter((c) => c !== value);
   if (lookup.cities.length < 2 || !others.length) return null;
   return (

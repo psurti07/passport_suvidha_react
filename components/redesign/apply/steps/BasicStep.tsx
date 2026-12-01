@@ -1,50 +1,110 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Link } from '@/lib/redesign/router';
-import { Lock } from 'lucide-react-redesign';
-import { CheckboxField, ChoiceGroup, TextField } from '@/components/redesign/forms/Field';
-import { StepFrame } from '@/components/redesign/apply/StepFrame';
-import { APPLY_CONTENT } from '@/lib/redesign/config/applyContent';
-import { applicationAdapter } from '@/lib/redesign/services/applicationService';
-import { useSubmitLock, type ApplyWizard } from '@/lib/redesign/hooks/useApplyWizard';
-import { useStepForm } from '@/lib/redesign/hooks/useStepForm';
-import { basicSchema } from '@/lib/redesign/utils/applyValidation';
-import type { BasicDetails } from '@/lib/redesign/types/application';
+import { useState } from "react";
+import { Link } from "@/lib/redesign/router";
+import { Lock } from "lucide-react-redesign";
+import {
+  CheckboxField,
+  ChoiceGroup,
+  TextField,
+} from "@/components/redesign/forms/Field";
+import { StepFrame } from "@/components/redesign/apply/StepFrame";
+import { APPLY_CONTENT } from "@/lib/redesign/config/applyContent";
+import { applicationAdapter } from "@/lib/redesign/services/applicationService";
+import {
+  useSubmitLock,
+  type ApplyWizard,
+} from "@/lib/redesign/hooks/useApplyWizard";
+import { useStepForm } from "@/lib/redesign/hooks/useStepForm";
+import { basicSchema } from "@/lib/redesign/utils/applyValidation";
+import type { BasicDetails } from "@/lib/redesign/types/application";
 
-export function BasicStep({ wizard, focusOnMount }: { wizard: ApplyWizard; focusOnMount: boolean }) {
+export function BasicStep({
+  wizard,
+  focusOnMount,
+}: {
+  wizard: ApplyWizard;
+  focusOnMount: boolean;
+}) {
   const values = wizard.data.basic;
-  const form = useStepForm<BasicDetails>(values, basicSchema, wizard.updateBasic);
+  const form = useStepForm<BasicDetails>(
+    values,
+    basicSchema,
+    wizard.updateBasic,
+  );
   const { busy, run } = useSubmitLock();
   const [alert, setAlert] = useState<string | null>(null);
-  const editing = wizard.editing === 'basic';
+  const editing = wizard.editing === "basic";
 
   const onSubmit = () => {
     setAlert(null);
+
     if (!form.validate()) return;
-    // Editing from review with the verified number: save and go straight back. No new code.
+
+    // Editing with the already verified number.
     if (editing && wizard.isVerified) {
-      if (!wizard.sectionChanged('basic')) return wizard.completeEdit();
+      if (!wizard.sectionChanged("basic")) {
+        return wizard.completeEdit();
+      }
+
       void run(async () => {
         const res = await applicationAdapter.updateBasicDetails(values);
-        if (res.ok) wizard.completeEdit();
-        else {
+
+        if (res.ok) {
+          wizard.completeEdit();
+        } else {
           setAlert(res.message);
           form.applyServerErrors(res.fieldErrors);
         }
       });
+
       return;
     }
-    // Same number already verified in this session (came Back to edit): no new code needed
-    if (wizard.isVerified) return wizard.next();
+
+    // Same number is already verified.
+    if (wizard.isVerified) {
+      return wizard.next();
+    }
+
     void run(async () => {
-      const res = await applicationAdapter.sendOtp(values);
-      // Editing: a changed number goes to verification (completing the edit afterwards)
-      if (res.ok) (editing ? wizard.completeEdit() : wizard.next());
-      else {
+      const res = await applicationAdapter.beginRegistration(values);
+
+      if (!res.ok) {
         setAlert(res.message);
         form.applyServerErrors(res.fieldErrors);
+        return;
       }
+
+      const { verified, nextStep, restored } = res.data;
+
+      // Restore saved information only when not editing.
+      if (!editing) {
+        if (restored?.basic) {
+          wizard.updateBasic(restored.basic);
+        }
+
+        if (restored?.family) {
+          wizard.updateFamily(restored.family);
+        }
+
+        if (restored?.personal) {
+          wizard.updatePersonal(restored.personal);
+        }
+      }
+
+      // Mark the submitted mobile number as verified.
+      if (verified) {
+        wizard.markVerified(values.mobile);
+      }
+
+      // Editing: return to review or verify the new number.
+      if (editing) {
+        wizard.completeEdit();
+        return;
+      }
+
+      // New applicant or existing applicant.
+      wizard.goTo(nextStep);
     });
   };
 
@@ -55,10 +115,22 @@ export function BasicStep({ wizard, focusOnMount }: { wizard: ApplyWizard; focus
       onSubmit={onSubmit}
       onBack={editing ? wizard.cancelEdit : undefined}
       backLabel={APPLY_CONTENT.edit.cancelLabel}
-      submitLabel={editing ? (wizard.isVerified ? APPLY_CONTENT.edit.saveLabel : APPLY_CONTENT.edit.verifyNewNumberLabel) : undefined}
+      submitLabel={
+        editing
+          ? wizard.isVerified
+            ? APPLY_CONTENT.edit.saveLabel
+            : APPLY_CONTENT.edit.verifyNewNumberLabel
+          : undefined
+      }
       busy={busy}
-      busyLabel={editing && wizard.isVerified ? APPLY_CONTENT.edit.savingLabel : applicationAdapter.demo ? 'Please wait…' : 'Sending code…'}
-      alert={alert ? { tone: 'error', message: alert } : null}
+      busyLabel={
+        editing && wizard.isVerified
+          ? APPLY_CONTENT.edit.savingLabel
+          : applicationAdapter.demo
+            ? "Please wait…"
+            : "Checking details…"
+      }
+      alert={alert ? { tone: "error", message: alert } : null}
       formRef={form.formRef}
       errorCount={form.errorCount}
       focusOnMount={focusOnMount}
@@ -70,7 +142,14 @@ export function BasicStep({ wizard, focusOnMount }: { wizard: ApplyWizard; focus
       }
     >
       <div className="space-y-4">
-        <TextField label="Full name" autoComplete="name" placeholder="As per Aadhaar / ID" required maxLength={100} {...form.field('fullName')} />
+        <TextField
+          label="Full name"
+          autoComplete="name"
+          placeholder="As per Aadhaar / ID"
+          required
+          maxLength={100}
+          {...form.field("fullName")}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             label="Email address"
@@ -79,7 +158,7 @@ export function BasicStep({ wizard, focusOnMount }: { wizard: ApplyWizard; focus
             autoComplete="email"
             placeholder="you@example.com"
             required
-            {...form.field('email')}
+            {...form.field("email")}
           />
           <TextField
             label="Mobile number"
@@ -92,15 +171,17 @@ export function BasicStep({ wizard, focusOnMount }: { wizard: ApplyWizard; focus
             required
             hint={
               wizard.isVerified
-                ? 'Verified in this session.'
+                ? "Verified in this session."
                 : editing
-                  ? 'A new number has to be verified before payment.'
+                  ? "A new number has to be verified before payment."
                   : applicationAdapter.demo
-                    ? 'This number will be verified in the next step.'
-                    : 'We’ll send a 4-digit code to this number.'
+                    ? "This number will be verified in the next step."
+                    : "We’ll send a 4-digit code to this number."
             }
-            {...form.field('mobile')}
-            onChange={(e) => form.set('mobile', e.target.value.replace(/\D/g, '').slice(0, 10))}
+            {...form.field("mobile")}
+            onChange={(e) =>
+              form.set("mobile", e.target.value.replace(/\D/g, "").slice(0, 10))
+            }
           />
         </div>
 
@@ -110,20 +191,40 @@ export function BasicStep({ wizard, focusOnMount }: { wizard: ApplyWizard; focus
             required
             columns={3}
             options={[
-              { value: 'normal', label: 'Normal', description: 'Standard processing' },
-              { value: 'tatkal', label: 'Tatkal', description: 'Urgent processing' },
-              { value: 'reissue', label: 'Re-Issue', description: 'Renew or update' },
+              {
+                value: "normal",
+                label: "Normal",
+                description: "Standard processing",
+              },
+              {
+                value: "tatkal",
+                label: "Tatkal",
+                description: "Urgent processing",
+              },
+              {
+                value: "reissue",
+                label: "Re-Issue",
+                description: "Renew or update",
+              },
             ]}
-            {...form.choice('passportType')}
+            {...form.choice("passportType")}
           />
           <ChoiceGroup
             legend="Booklet size"
             required
             options={[
-              { value: '36', label: '36 pages', description: 'Standard booklet' },
-              { value: '60', label: '60 pages', description: 'Frequent travellers' },
+              {
+                value: "36",
+                label: "36 pages",
+                description: "Standard booklet",
+              },
+              {
+                value: "60",
+                label: "60 pages",
+                description: "Frequent travellers",
+              },
             ]}
-            {...form.choice('bookSize')}
+            {...form.choice("bookSize")}
           />
         </div>
 
@@ -131,26 +232,38 @@ export function BasicStep({ wizard, focusOnMount }: { wizard: ApplyWizard; focus
           <CheckboxField
             name="acceptedTerms"
             checked={values.acceptedTerms}
-            onCheckedChange={(c) => form.set('acceptedTerms', c)}
+            onCheckedChange={(c) => form.set("acceptedTerms", c)}
             error={form.errors.acceptedTerms}
             required
             label={
               <>
-                I agree to the{' '}
-                <Link to="/terms" className="font-semibold text-navy-700 underline" target="_blank">
+                I agree to the{" "}
+                <Link
+                  to="/terms"
+                  className="font-semibold text-navy-700 underline"
+                  target="_blank"
+                >
                   Terms of Use
                 </Link>
-                ,{' '}
-                <Link to="/privacy-policy" className="font-semibold text-navy-700 underline" target="_blank">
+                ,{" "}
+                <Link
+                  to="/privacy-policy"
+                  className="font-semibold text-navy-700 underline"
+                  target="_blank"
+                >
                   Privacy Policy
-                </Link>{' '}
-                and{' '}
-                <Link to="/disclaimer" className="font-semibold text-navy-700 underline" target="_blank">
+                </Link>{" "}
+                and{" "}
+                <Link
+                  to="/disclaimer"
+                  className="font-semibold text-navy-700 underline"
+                  target="_blank"
+                >
                   Disclaimer
                 </Link>
                 , and understand Passport Suvidha is a private consultancy.
                 <span className="text-danger" aria-hidden>
-                  {' '}
+                  {" "}
                   *
                 </span>
               </>
@@ -159,7 +272,7 @@ export function BasicStep({ wizard, focusOnMount }: { wizard: ApplyWizard; focus
           <CheckboxField
             name="marketingOptIn"
             checked={values.marketingOptIn}
-            onCheckedChange={(c) => form.set('marketingOptIn', c)}
+            onCheckedChange={(c) => form.set("marketingOptIn", c)}
             label="Send me promotional and informational updates by email, SMS or call. (Optional)"
           />
         </div>

@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, type ReactNode } from 'react';
-import { useLocation } from '@/lib/redesign/router';
-import { APPLY_CONTENT } from '@/lib/redesign/config/applyContent';
-import { Header } from './Header';
-import { Footer } from './Footer';
-import { QuickActions } from './QuickActions';
-import { BrandIntro } from './BrandIntro';
-import { DisclaimerNotice } from './DisclaimerNotice';
+import { useEffect, useRef, type ReactNode } from "react";
+import { useLocation } from "@/lib/redesign/router";
+import { APPLY_CONTENT } from "@/lib/redesign/config/applyContent";
+import { Header } from "./Header";
+import { Footer } from "./Footer";
+import { QuickActions } from "./QuickActions";
+import { BrandIntro } from "./BrandIntro";
+import { DisclaimerNotice } from "./DisclaimerNotice";
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -16,13 +16,19 @@ function ScrollToTop() {
   useEffect(() => {
     const samePage = prevPath.current === pathname;
     prevPath.current = pathname;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const behavior: ScrollBehavior = samePage && !reduce ? 'smooth' : 'auto';
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const behavior: ScrollBehavior = samePage && !reduce ? "smooth" : "auto";
 
     if (hash) {
       // wait a frame so the section exists (e.g. after a preview-mode redirect)
       const id = hash.slice(1);
-      const raf = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior }));
+      const raf = requestAnimationFrame(() =>
+        document
+          .getElementById(id)
+          ?.scrollIntoView({ block: "start", behavior }),
+      );
       return () => cancelAnimationFrame(raf);
     }
     window.scrollTo({ top: 0, behavior });
@@ -36,12 +42,18 @@ function ScrollToTop() {
  */
 function PageTopSpacer() {
   const { pathname } = useLocation();
-  if (pathname === '/' || hidesSiteHeader(pathname)) return null;
-  return <div aria-hidden className="h-[calc(var(--topbar-h)+var(--hdrbar-h)+24px)] bg-navy-900" />;
+  if (pathname === "/" || hidesSiteHeader(pathname)) return null;
+  return (
+    <div
+      aria-hidden
+      className="h-[calc(var(--topbar-h)+var(--hdrbar-h)+24px)] bg-navy-900"
+    />
+  );
 }
 
 /** The application steps can run without the site header (APPLY_CONTENT.page.showSiteHeader). */
-const hidesSiteHeader = (pathname: string) => pathname === '/apply-passport' && !APPLY_CONTENT.page.showSiteHeader;
+const hidesSiteHeader = (pathname: string) =>
+  pathname === "/apply-passport" && !APPLY_CONTENT.page.showSiteHeader;
 
 function SiteHeader() {
   return hidesSiteHeader(useLocation().pathname) ? null : <Header />;
@@ -61,7 +73,7 @@ export function Layout({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
-        <BrandIntro />
+        {/* <BrandIntro /> */}
         <ScrollToTop />
         <SiteHeader />
         <PageTopSpacer />
@@ -71,7 +83,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Footer />
         <QuickActions />
       </div>
-      <DisclaimerNotice />
+      {/* <DisclaimerNotice /> */}
       <div id="ps-portal" />
     </>
   );

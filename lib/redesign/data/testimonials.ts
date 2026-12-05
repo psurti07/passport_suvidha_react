@@ -624,7 +624,7 @@ const customers: Array<Omit<Testimonial, "id">> = [
   // },
 ];
 
-export const TESTIMONIAL_IMAGE_DIR = "/public/assets/testimonials/images";
+export const TESTIMONIAL_IMAGE_DIR = "/assets/testimonials/images";
 
 export const testimonials: Testimonial[] = customers.map((c) => {
   const slug = slugify(c.fullName);

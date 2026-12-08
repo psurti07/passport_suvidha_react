@@ -1,11 +1,11 @@
-export type PassportServiceType = 'Tatkal Passport' | 'Normal Passport';
+export type PassportServiceType = "Tatkal Passport" | "Normal Passport";
 export type PassportPages = 36 | 60;
 
 export interface Testimonial {
   id: string;
   fullName: string;
   service: PassportServiceType;
-  pages: PassportPages;
+  pages?: PassportPages;
   city: string;
   state: string;
   /**

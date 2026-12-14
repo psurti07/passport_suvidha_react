@@ -52,7 +52,7 @@ export function Footer() {
                 </a>
 
                 <a
-                  href="https://www.instagram.com/passport_suvidha/"
+                  href="https://www.instagram.com/passportsuvidha_online/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white/70 hover:text-gold transition-colors"
@@ -312,15 +312,16 @@ export function Footer() {
         </div>
       </footer>
       {/* Live chat: production only (NEXT_PUBLIC_ENABLE_CHAT=true), never on previews */}
-      {process.env.NEXT_PUBLIC_ENABLE_CHAT === "true" && pathName !== "/apply-passport" && (
-        <Script
-          id="messenger-widget-b"
-          src="https://cdn.express-chat.com/website-bot.js"
-          defer
-        >
-          6a76c1152d8f27e936e5715f,6a75cca21d2e325f2330e17c,agent
-        </Script>
-      )}
+      {process.env.NEXT_PUBLIC_ENABLE_CHAT === "true" &&
+        pathName !== "/apply-passport" && (
+          <Script
+            id="messenger-widget-b"
+            src="https://cdn.express-chat.com/website-bot.js"
+            defer
+          >
+            6a76c1152d8f27e936e5715f,6a75cca21d2e325f2330e17c,agent
+          </Script>
+        )}
     </>
   );
 }

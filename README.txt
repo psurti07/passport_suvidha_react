@@ -28,7 +28,7 @@ facebook
 https://www.facebook.com/profile.php?id=61576865822872
 
 instagram
-https://www.instagram.com/passport_suvidha/
+https://www.instagram.com/passportsuvidha_online/
 
 twitter
 https://x.com/pass_suvidha

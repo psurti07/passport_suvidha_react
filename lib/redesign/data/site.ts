@@ -48,7 +48,7 @@ export const site = {
     },
     {
       label: "Instagram",
-      href: "https://www.instagram.com/passport_suvidha/",
+      href: "https://www.instagram.com/passportsuvidha_online/",
       icon: "instagram",
     },
     { label: "X (Twitter)", href: "https://x.com/pass_suvidha", icon: "x" },

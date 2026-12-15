@@ -121,6 +121,7 @@ export const mainNav: NavLink[] = [
   { label: "Requirements", to: "/requirements" },
   ...(BLOG_ENABLED ? [{ label: "Blog", to: "/blogs", wideOnly: true }] : []),
   { label: "Contact", to: "/contact", wideOnly: true },
+  { label: "Blog", to: "/blog" },
 ];
 
 export const footerNav = {
@@ -129,6 +130,7 @@ export const footerNav = {
     { label: "Customer Stories", to: "/testimonials" },
     ...(BLOG_ENABLED ? [{ label: "Blog", to: "/blogs" }] : []),
     { label: "Locations", to: "/locations" },
+    { label: "Blog", to: "/blog" },
   ],
   services: [
     { label: "Normal Passport", to: "/services/normal-passport" },

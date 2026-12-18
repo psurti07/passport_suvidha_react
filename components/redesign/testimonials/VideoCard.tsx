@@ -89,7 +89,7 @@ export function VideoCard({ video, index, status, onPlay }: VideoCardProps) {
       <span className="absolute inset-x-0 bottom-0 p-2 sm:p-3.5">
         {video.service && (
           <span className="mb-1 inline-block rounded-full bg-white/90 px-1.5 py-0.5 text-[0.5625rem] font-semibold text-navy-900 sm:text-[0.6875rem]">
-            {video.service}
+            {video.service?.replace(/\s*\(\d+\s*pages\)/i, "")}
           </span>
         )}
         <span className="block truncate text-[0.6875rem] font-semibold leading-tight text-white sm:text-[0.875rem]">

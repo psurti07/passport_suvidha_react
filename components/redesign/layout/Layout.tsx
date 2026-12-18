@@ -83,7 +83,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Footer />
         <QuickActions />
       </div>
-      {/* <DisclaimerNotice /> */}
+      <DisclaimerNotice />
       <div id="ps-portal" />
     </>
   );

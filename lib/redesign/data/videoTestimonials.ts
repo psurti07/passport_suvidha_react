@@ -1,44 +1,43 @@
 import type { VideoTestimonial } from "@/lib/redesign/types/testimonial";
-
 const API_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.passportsuvidha.com/api";
 
-interface VideoTestimonialApiResponse {
+interface VideoTestimonialsResponse {
   success: boolean;
   data: {
     id: string;
     customerName: string;
     service: string;
     videoUrl: string;
-    thumbnailUrl?: string | null;
+    thumbnailUrl: string | null;
   }[];
 }
 
-export async function getVideoTestimonials(): Promise<VideoTestimonial[]> {
+export const fetchVideoTestimonials = async (): Promise<VideoTestimonial[]> => {
   try {
     const response = await fetch(`${API_URL}/testimonials/videos`, {
       cache: "no-store",
     });
 
     if (!response.ok) {
-      throw new Error(`Video API error: ${response.status}`);
+      throw new Error(`Failed to fetch videos: ${response.status}`);
     }
 
-    const result: VideoTestimonialApiResponse = await response.json();
+    const result: VideoTestimonialsResponse = await response.json();
 
     if (!result.success || !Array.isArray(result.data)) {
       return [];
     }
 
-    return result.data.map((item) => ({
-      id: String(item.id),
-      customerName: item.customerName || "Customer story",
-      service: item.service || "",
-      videoUrl: item.videoUrl,
-      thumbnailUrl: item.thumbnailUrl || "",
+    return result.data.map((video) => ({
+      id: video.id,
+      customerName: video.customerName,
+      service: video.service,
+      videoUrl: video.videoUrl,
+      thumbnailUrl: video.thumbnailUrl ?? "",
     }));
   } catch (error) {
-    console.error("Failed to load video testimonials:", error);
+    console.error("Error fetching video testimonials:", error);
     return [];
   }
-}
+};

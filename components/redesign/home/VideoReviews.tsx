@@ -1,38 +1,34 @@
 "use client";
-
 import { useEffect, useState } from "react";
-import { getVideoTestimonials } from "@/lib/redesign/data/videoTestimonials";
+import { fetchVideoTestimonials } from "@/lib/redesign/data/videoTestimonials";
+import type { VideoTestimonial } from "@/lib/redesign/types/testimonial";
 import { Section, SectionHeading } from "@/components/redesign/common/Section";
 import { Reveal } from "@/components/redesign/common/Reveal";
 import { Guilloche } from "@/components/redesign/common/Guilloche";
 import { VideoCarousel } from "@/components/redesign/testimonials/VideoCarousel";
 import { HOME_SECTIONS } from "@/lib/redesign/config/preview";
-import type { VideoTestimonial } from "@/lib/redesign/types/testimonial";
 
 export function VideoReviews() {
-  const [videos, setVideos] = useState<VideoTestimonial[]>([]);
-
+  const [videoTestimonials, setVideoTestimonials] = useState<
+    VideoTestimonial[]
+  >([]);
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
-    let active = true;
-
-    async function loadVideos() {
+    const loadVideos = async () => {
       try {
-        const data = await getVideoTestimonials();
-
-        if (active) {
-          setVideos(data);
-        }
-      } catch (error) {
-        console.error("Error loading video testimonials:", error);
+        const data = await fetchVideoTestimonials();
+        setVideoTestimonials(data);
+      } finally {
+        setLoading(false);
       }
-    }
+    };
 
     loadVideos();
-
-    return () => {
-      active = false;
-    };
   }, []);
+
+  if (loading) {
+    return <div>Loading videos...</div>;
+  }
 
   return (
     <Section
@@ -47,7 +43,6 @@ export function VideoReviews() {
         className="pointer-events-none absolute -left-80 -top-80 text-white/[0.035]"
         strokeWidth={0.8}
       />
-
       <div className="container-wide relative">
         <SectionHeading
           id="videos-title"
@@ -56,9 +51,8 @@ export function VideoReviews() {
           description="Real experiences shared by people who chose Passport Suvidha."
           onDark
         />
-
         <Reveal>
-          <VideoCarousel videos={videos} />
+          <VideoCarousel videos={videoTestimonials} />
         </Reveal>
       </div>
     </Section>

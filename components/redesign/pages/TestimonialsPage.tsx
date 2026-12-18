@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "@/lib/redesign/router";
 import { getImageTestimonials } from "@/lib/redesign/data/testimonials";
-import { getVideoTestimonials } from "@/lib/redesign/data/videoTestimonials";
+import { fetchVideoTestimonials } from "@/lib/redesign/data/videoTestimonials";
 import type {
   Testimonial,
   VideoTestimonial,
@@ -41,7 +41,7 @@ export default function TestimonialsPage() {
       try {
         const [images, videos] = await Promise.all([
           getImageTestimonials(),
-          getVideoTestimonials(),
+          fetchVideoTestimonials(),
         ]);
 
         setTestimonials(images);

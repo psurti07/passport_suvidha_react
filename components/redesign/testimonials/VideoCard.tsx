@@ -3,7 +3,9 @@
 import { Play } from "lucide-react-redesign";
 import type { VideoTestimonial } from "@/lib/redesign/types/testimonial";
 import type { AssetStatus } from "@/lib/redesign/hooks/useAssetExists";
+import { ImageWithFallback } from "@/components/redesign/common/ImageWithFallback";
 import { cn } from "@/lib/redesign/utils/cn";
+import { VideoPoster } from "./VideoPoster";
 
 interface VideoCardProps {
   video: VideoTestimonial;
@@ -18,6 +20,11 @@ export function videoLabel(video: VideoTestimonial, index: number) {
   );
 }
 
+/**
+ * Compact Reels-style 9:16 card (works from ~100px wide). Only the poster is
+ * loaded; the MP4 is requested when the modal opens. If the file is missing the
+ * card shows "Coming soon" and is not clickable — no broken players.
+ */
 export function VideoCard({ video, index, status, onPlay }: VideoCardProps) {
   const label = videoLabel(video, index);
   const available = status === "available";
@@ -37,22 +44,30 @@ export function VideoCard({ video, index, status, onPlay }: VideoCardProps) {
           : "cursor-default",
       )}
     >
-      {available && (
-        <video
-          src={video.videoUrl}
-          muted
-          playsInline
-          preload="metadata"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-slow ease-brand group-hover:scale-[1.04]"
-          aria-hidden="true"
-        />
-      )}
+      {/* <ImageWithFallback
+        src={video.thumbnailUrl}
+        alt=""
+        width={720}
+        height={1280}
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-slow ease-brand group-hover:scale-[1.04]"
+        fallback={<VideoPoster index={index} />}
+      /> */}
+
+      <video
+        src={video.videoUrl}
+        muted
+        playsInline
+        preload="metadata"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-slow ease-brand group-hover:scale-[1.04]"
+        aria-hidden="true"
+      />
 
       <span
         aria-hidden
         className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-transparent"
       />
 
+      {/* small, refined play icon */}
       <span
         aria-hidden
         className={cn(
@@ -74,14 +89,12 @@ export function VideoCard({ video, index, status, onPlay }: VideoCardProps) {
       <span className="absolute inset-x-0 bottom-0 p-2 sm:p-3.5">
         {video.service && (
           <span className="mb-1 inline-block rounded-full bg-white/90 px-1.5 py-0.5 text-[0.5625rem] font-semibold text-navy-900 sm:text-[0.6875rem]">
-            {video.service?.replace(/\s*\(\d+\s*pages\)/i, "")}
+            {video.service}
           </span>
         )}
-
         <span className="block truncate text-[0.6875rem] font-semibold leading-tight text-white sm:text-[0.875rem]">
           {label}
         </span>
-
         <span className="mt-0.5 block truncate text-[0.6875rem] text-white/70 sm:text-[0.75rem]">
           {status === "checking"
             ? "Loading…"

@@ -7,7 +7,7 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { QuickActions } from "./QuickActions";
 import { BrandIntro } from "./BrandIntro";
-import { DisclaimerNotice } from "./DisclaimerNotice";
+import { DisclaimerNotice } from "../home/DisclaimerNotice";
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();

@@ -34,7 +34,7 @@ const benefits = [
   {
     icon: Headset,
     title: "Real People to Talk To",
-    text: `Connect with our team by phone or email, Monday to Saturday, ${site.hoursShort}.`,
+    text: `Connect with our team by phone or email, ${site.hoursShort}.`,
   },
 ];
 

@@ -28,6 +28,7 @@ export const site = {
     { days: "Sunday", daysShort: "Sun", time: "Closed" },
   ],
   hoursShort: "Mon–Sat, 10 AM – 5 PM IST",
+  established: "22 May 2025",
   address: {
     lines: [
       "Second Floor, Shop No. 227, Unique Square",

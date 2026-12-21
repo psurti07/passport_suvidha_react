@@ -68,7 +68,7 @@ function CompanyCard() {
     { label: "GSTIN", value: site.gstNumber },
     { label: "Office", value: `${site.address.city}, ${site.address.region}` },
     { label: "Hours", value: site.hoursShort },
-    { label: "Established", value: <PlaceholderMarker /> },
+    { label: "Established", value: site.established },
   ];
   return (
     <div className="overflow-hidden rounded-2xl border border-line-200 bg-white shadow-md">

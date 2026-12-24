@@ -11,24 +11,64 @@ import type { FaqItem } from "@/lib/redesign/types/faq";
  */
 
 /** What our assistance covers — wording follows the Disclaimer's description of services. */
-const assistanceBenefits = [
-  {
-    title: "Document checklist guidance",
-    text: "Know exactly which proofs and photographs to prepare for your application type before you begin.",
-  },
-  {
-    title: "Form-filling assistance",
-    text: "We help you complete the application form accurately, based on the information you provide.",
-  },
-  {
-    title: "Appointment guidance",
-    text: "Support with understanding and scheduling your Passport Seva Kendra appointment.",
-  },
-  {
-    title: "Expert support",
-    text: "Reach our team by phone or email for questions at any step of the process.",
-  },
-];
+export const assistanceBenefits = {
+  "normal-passport": [
+    {
+      title: "Document checklist guidance",
+      text: "See clearly which identity proofs and photos you need to gather for your specific application before starting.",
+    },
+    {
+      title: "Form-filling assistance",
+      text: "Our experts help you fill out your application form accurately using the personal details you share with us.",
+    },
+    {
+      title: "Appointment guidance",
+      text: "Step-by-step help with booking and preparing for your visit to the Passport Seva Kendra.",
+    },
+    {
+      title: "Expert support",
+      text: "Connect with our advisors via phone or email whenever you have questions at any stage of your application.",
+    },
+  ],
+
+  "tatkal-passport": [
+    {
+      title: "Document checklist guidance",
+      text: "Know upfront which ID proofs and photographs to keep handy for your application category before you begin.",
+    },
+    {
+      title: "Form-filling assistance",
+      text: "Our team helps enter your information accurately on the application form using the details you share with us.",
+    },
+    {
+      title: "Appointment guidance",
+      text: "Step-by-step guidance to understand the process and schedule your Passport Seva Kendra appointment smoothly.",
+    },
+    {
+      title: "Expert support",
+      text: "Speak to our experts by phone or drop an email whenever you need answers at any point in your application.",
+    },
+  ],
+
+  "reissue-passport": [
+    {
+      title: "Document checklist guidance",
+      text: "See upfront which proofs and photos you need to keep handy for your reissue application before you get started.",
+    },
+    {
+      title: "Form-filling assistance",
+      text: "We go over your details carefully so your reissue form is filled out properly without any errors.",
+    },
+    {
+      title: "Appointment guidance",
+      text: "Clear help on how to book your Passport Seva Kendra slot and what to carry on your visit date.",
+    },
+    {
+      title: "Expert support",
+      text: "Call or email our team anytime you have a question or need clarity at any point in your application.",
+    },
+  ],
+};
 
 const sharedFaqs: FaqItem[] = [
   {
@@ -58,18 +98,43 @@ export const services: Service[] = [
     ],
     icon: "file-text",
     detail: {
+      overviewTitle:
+        "Step-by-step support for your normal passport application.",
+      howItWorks: {
+        title: "Four clear steps, with an expert beside you.",
+        description:
+          "A simple path from your first question to your passport office appointment.",
+        steps: [
+          {
+            title: "Register",
+            text: "Fill in your basic details and pick Normal, Tatkal, or Reissue, along with a 36 or 60-page booklet.",
+          },
+          {
+            title: "Pay the consultancy fee",
+            text: "Pay our service fee safely online. Keep in mind that official government fees are paid separately on the government portal.",
+          },
+          {
+            title: "Share your documents",
+            text: "Send over your ID, address, and birth date proofs plus your photos so our team can check them for you.",
+          },
+          {
+            title: "Application guidance",
+            text: "We help put your application details in order and guide you step by step as you book your appointment.",
+          },
+        ],
+      },
       metaDescription:
         "Assistance with Normal passport applications — documents, form filling and appointment guidance. 36 or 60-page booklet.",
       overview: [
-        "With regular processing time, a Normal passport is the best choice for those with a planned schedule.",
-        "Our team helps you prepare the right documents, complete the application form accurately and understand your appointment — so your application is ready when you are.",
+        "With standard processing speed, a Normal passport is ideal for applicants working on a regular schedule.",
+        "Our team assists you in gathering valid documents, completing your application details accurately, and preparing for your appointment — so everything is sorted well before you go.",
       ],
       bestFor: [
         "First-time applicants with no urgent travel",
         "Planned holidays, study or work travel",
         "Applicants who want a 36 or 60-page booklet",
       ],
-      benefits: assistanceBenefits,
+      benefits: assistanceBenefits["normal-passport"],
       requirementSets: ["fresh", "minor"],
       faqs: [
         {
@@ -95,18 +160,42 @@ export const services: Service[] = [
     isUrgent: true,
     icon: "zap",
     detail: {
+      overviewTitle: "Helping you sort out your Tatkal passport application.",
+      howItWorks: {
+        title: "Four straightforward steps, with an advisor by your side.",
+        description:
+          "A clear route from your very first query to your passport appointment.",
+        steps: [
+          {
+            title: "Register",
+            text: "Share your basic details and choose Normal, Tatkal, or Reissue with either a 36 or 60-page booklet.",
+          },
+          {
+            title: "Pay the consultancy fee",
+            text: "Pay our consultancy fee through secure online methods. Official government fees are paid separately on the government portal.",
+          },
+          {
+            title: "Share your documents",
+            text: "Upload your identity, address, and date-of-birth proofs along with your photos for our expert to review.",
+          },
+          {
+            title: "Application guidance",
+            text: "Our Expert help prepare your application details and walk you through booking your appointment slot.",
+          },
+        ],
+      },
       metaDescription:
         "Assistance with Tatkal (urgent) passport applications — documents, form filling and appointment guidance.",
       overview: [
-        "Need to travel abroad urgently? The Tatkal scheme offers expedited processing, with higher government fees, for urgent passport requirements.",
-        "Because time matters, getting the documents and form right the first time is essential. Our team helps you prepare a complete application and guides you through your appointment.",
+        "Have an urgent trip abroad coming up? The Tatkal scheme speeds up processing for last-minute passport needs, though it comes with higher government fees",
+        "When you are short on time, getting your paperwork and form right on the first try really matters. Our team helps you put together a complete file and walks you through your appointment step by step.",
       ],
       bestFor: [
         "Urgent international travel",
         "Applicants who need their application prepared quickly",
         "Fresh applications and reissues under the Tatkal scheme",
       ],
-      benefits: assistanceBenefits,
+      benefits: assistanceBenefits["tatkal-passport"],
       requirementSets: ["fresh", "reissue"],
       faqs: [
         {
@@ -131,18 +220,42 @@ export const services: Service[] = [
     ],
     icon: "refresh",
     detail: {
+      overviewTitle: "Step-by-step help for your reissue passport application.",
+      howItWorks: {
+        title: "Four simple steps, with expert guidance throughout.",
+        description:
+          "A clear process from registration to preparing for your passport reissue appointment.",
+        steps: [
+          {
+            title: "Register",
+            text: "Share your basic info and select Normal, Tatkal, or Reissue with either a 36 or 60-page booklet.",
+          },
+          {
+            title: "Pay the consultancy fee",
+            text: "Complete our service fee payment through secure online options. Official government fees are paid separately on the government portal.",
+          },
+          {
+            title: "Share your documents",
+            text: "Upload your identity, address, and birth date proofs plus your photos for our expert to verify.",
+          },
+          {
+            title: "Application guidance",
+            text: "Our advisors help prepare your application details and walk you through scheduling your appointment slot.",
+          },
+        ],
+      },
       metaDescription:
         "Assistance with passport reissue and renewal — documents, form filling and appointment guidance under Normal or Tatkal.",
       overview: [
-        "Renew your passport or update your details with ease. A reissue can be applied for under either the Normal or the Tatkal scheme.",
-        "We help you gather the required documents — including your original passport — complete the form and prepare for your appointment.",
+        "Renew an expiring passport or change your personal details without the usual hassle. Depending on how soon you need it, you can apply for a reissue under either the Normal or Tatkal scheme.",
+        "We walk you through gathering the right paperwork — including your original passport, filling out the form properly, and getting ready for your appointment.",
       ],
       bestFor: [
         "Passports that are expiring or have expired",
         "Updating personal details",
         "Applicants who need a new 36 or 60-page booklet",
       ],
-      benefits: assistanceBenefits,
+      benefits: assistanceBenefits["reissue-passport"],
       requirementSets: ["reissue"],
       faqs: [
         {

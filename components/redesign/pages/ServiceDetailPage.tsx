@@ -209,7 +209,8 @@ export default function ServiceDetailPage() {
             <SectionHeading
               id="overview-title"
               eyebrow="Overview"
-              title={`How we help with your ${service.name.toLowerCase()} application.`}
+              // title={`How we help with your ${service.name.toLowerCase()} application.`}
+              title={detail.overviewTitle}
               className="!mb-8"
             />
             <Reveal className="space-y-5 text-body-lg text-ink-500">
@@ -319,7 +320,7 @@ export default function ServiceDetailPage() {
         </div>
       </Section>
 
-      <HowItWorks />
+      <HowItWorks content={detail.howItWorks} />
 
       <Section labelledBy="detail-faq-title">
         <div className="container-wide grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">

@@ -1,7 +1,10 @@
-import type { FaqItem } from './faq';
+import type { FaqItem } from "./faq";
 
-export type ServiceSlug = 'normal-passport' | 'tatkal-passport' | 'reissue-passport';
-export type RequirementSetId = 'fresh' | 'reissue' | 'minor';
+export type ServiceSlug =
+  | "normal-passport"
+  | "tatkal-passport"
+  | "reissue-passport";
+export type RequirementSetId = "fresh" | "reissue" | "minor";
 
 export interface Service {
   slug: ServiceSlug;
@@ -14,9 +17,15 @@ export interface Service {
   facts: Array<{ label: string; value: string }>;
   /** Marks the urgent service visually */
   isUrgent?: boolean;
-  icon: 'file-text' | 'zap' | 'refresh';
+  icon: "file-text" | "zap" | "refresh";
   /** Detail page content */
   detail: {
+    overviewTitle: string;
+    howItWorks: {
+      title: string;
+      description: string;
+      steps: Array<{ title: string; text: string }>;
+    };
     metaDescription: string;
     overview: string[];
     bestFor: string[];

@@ -20,13 +20,13 @@ export const DISCLAIMER_NOTICE = {
   /** Delay after page load before the notice opens (ms). */
   delayMs: 2500,
   /** sessionStorage key for the acknowledgement. */
-  storageKey: 'ps:notice-ack',
+  storageKey: "ps:notice-ack",
   governmentFeesVerified: false,
-  consultancyFee: '₹999',
+  consultancyFee: "₹699",
   governmentFees: [
-    { service: 'Normal Passport – 36 Pages', amount: '₹2,500' },
-    { service: 'Normal Passport – 60 Pages', amount: '₹3,500' },
-    { service: 'Tatkal Passport – 36 Pages', amount: '₹5,000' },
-    { service: 'Tatkal Passport – 60 Pages', amount: '₹6,000' },
+    { service: "Normal Passport – 36 Pages", amount: "₹2,500" },
+    { service: "Normal Passport – 60 Pages", amount: "₹3,500" },
+    { service: "Tatkal Passport – 36 Pages", amount: "₹5,000" },
+    { service: "Tatkal Passport – 60 Pages", amount: "₹6,000" },
   ],
 } as const;

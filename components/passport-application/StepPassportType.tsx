@@ -55,7 +55,7 @@ const passportTypes = [
     passportType: "normal",
     bookSize: "36",
     title: "Normal 36-Page",
-    price: "₹999",
+    price: "₹699",
     description: "Perfect for occasional travelers",
     badge: "Most Popular",
     features: [
@@ -78,7 +78,7 @@ const passportTypes = [
     passportType: "normal",
     bookSize: "60",
     title: "Normal 60-Page",
-    price: "₹999",
+    price: "₹699",
     description: "Ideal for frequent travelers",
     badge: "Extra Capacity",
     features: [
@@ -101,7 +101,7 @@ const passportTypes = [
     passportType: "tatkal",
     bookSize: "36",
     title: "Tatkal 36-Page",
-    price: "₹999",
+    price: "₹699",
     description: "For urgent travel needs",
     badge: "Express Service",
     features: [
@@ -124,7 +124,7 @@ const passportTypes = [
     passportType: "tatkal",
     bookSize: "60",
     title: "Tatkal 60-Page",
-    price: "₹999",
+    price: "₹699",
     description: "Ultimate express package",
     badge: "Premium Service",
     features: [

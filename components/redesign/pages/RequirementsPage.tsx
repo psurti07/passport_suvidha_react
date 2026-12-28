@@ -38,7 +38,7 @@ export default function RequirementsPage() {
         breadcrumbs={crumbs}
         eyebrow="Requirements"
         title="Documents you’ll need for your passport."
-        description="Choose your application type for a checklist you can tick off as you go. Requirements are set by the passport authorities and may change — always confirm on the official portal."
+        description="Select your application category to view a simple checklist you can follow step by step. Document requirements are set by government passport authorities and may change — please verify the current details on the official portal before applying."
       >
         <div className="mt-8 flex items-start gap-3 rounded-lg border border-line-200 bg-white p-4 text-small text-ink-700 sm:max-w-2xl">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-navy-700" aria-hidden />
@@ -132,9 +132,9 @@ export default function RequirementsPage() {
               />
               <h3 className="mt-5 text-h3">Government passport fee</h3>
               <p className="mt-3 text-ink-500">
-                Set by the Government of India and paid directly on the official
-                Passport Seva portal. Tatkal applications carry higher
-                government fees than Normal applications.
+                Fixed by the Government of India and paid straight on the
+                official Passport Seva portal. Keep in mind that Tatkal
+                applications cost more in government fees than Normal ones.
               </p>
               <Button
                 to="/feeCalculator"
@@ -159,9 +159,9 @@ export default function RequirementsPage() {
                 {/* <PlaceholderMarker /> */}
               </h3>
               <p className="mt-3 text-ink-500">
-                A fee for our guidance and assistance only. It does not include
-                any government fee and does not give priority or faster
-                processing.
+                Covers only our personal guidance and support. It does not
+                include government charges, nor does it speed up or give
+                priority to your application.
               </p>
               <a
                 href="#consultancy-fees"

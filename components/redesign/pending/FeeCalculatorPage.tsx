@@ -846,181 +846,196 @@ export default function FeeCalculatorPage() {
       </Section>
 
       <div className="container-wide py-12 lg:py-16">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-10">
-          <form
-            className="rounded-2xl border border-line-200 bg-white p-6 shadow-md sm:p-8"
-            aria-labelledby="fee-form-title"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (canCalculate) handleSubmit();
-            }}
-          >
-            <div className="flex items-start gap-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-50 text-navy-700">
-                <Calculator className="h-5 w-5" aria-hidden />
-              </span>
-              <div>
-                <h2 id="fee-form-title" className="text-h3">
-                  Applicant details
-                </h2>
-                <p className="mt-1 text-small text-ink-500">
-                  Fields marked * are required. More options appear as you
-                  choose.
-                </p>
-              </div>
-            </div>
-
-            {error && (
-              <p
-                role="alert"
-                className="mt-6 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 text-small font-medium text-danger"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                {error}
-              </p>
-            )}
-
-            <div className="mt-6 grid gap-5 md:grid-cols-2">
-              <SelectField
-                id="fee-application-type"
-                label="Application Type"
-                required
-                placeholder="Select Application Type"
-                options={applicationTypeOptions}
-                value={formData.applicationType}
-                onChange={(e) => updateField("applicationType", e.target.value)}
-              />
-              {showServiceType && (
-                <SelectField
-                  id="fee-service-type"
-                  label="Type of Service"
-                  required
-                  placeholder="Select Service Type"
-                  options={serviceTypeOptions}
-                  value={formData.serviceType}
-                  onChange={(e) => updateField("serviceType", e.target.value)}
-                />
-              )}
-            </div>
-
-            <div className="mt-6 space-y-6 border-t border-line-200 pt-6 empty:hidden">
-              {showAge && (
-                <ChoiceGroup
-                  name="fee-age"
-                  legend="Applicant Age"
-                  required
-                  columns={3}
-                  options={ageOptions}
-                  value={formData.ageGroup}
-                  onChange={(v) => updateField("ageGroup", v)}
-                />
-              )}
-
-              {showBooklet && (
-                <ChoiceGroup
-                  name="fee-booklet"
-                  legend="Number of Pages"
-                  required
-                  options={bookletOptions}
-                  value={formData.bookletPages}
-                  onChange={(v) => updateField("bookletPages", v)}
-                />
-              )}
-
-              {showValidity && (
-                <ChoiceGroup
-                  name="fee-validity"
-                  legend="Validity"
-                  required
-                  options={validityOptions}
-                  value={formData.validity}
-                  onChange={(v) => updateField("validity", v)}
-                />
-              )}
-
-              {showScheme && (
-                <ChoiceGroup
-                  name="fee-scheme"
-                  legend="Scheme"
-                  required
-                  options={schemeOptions}
-                  value={formData.scheme}
-                  onChange={(v) => updateField("scheme", v)}
-                />
-              )}
-            </div>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button
-                type="submit"
-                variant="secondary"
-                size="lg"
-                className="sm:min-w-[200px]"
-                disabled={!canCalculate}
-              >
-                Calculate Fee
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={clearAll}
-                iconLeft={<RotateCcw className="h-4 w-4" aria-hidden />}
-              >
-                Clear
-              </Button>
-            </div>
-          </form>
-
-          {/* Result */}
-          <aside
-            aria-labelledby="fee-result-title"
-            className="overflow-hidden rounded-2xl border border-line-200 bg-paper-alt lg:sticky lg:top-28"
-          >
-            <div className="p-6 sm:p-8">
-              <h2 id="fee-result-title" className="text-h3">
-                Fee summary
-              </h2>
-              <dl className="mt-5 divide-y divide-line-200 text-[0.9375rem]">
-                {summary.map((r) => (
-                  <div
-                    key={r.label}
-                    className="flex items-baseline justify-between gap-4 py-2.5"
-                  >
-                    <dt className="text-ink-500">{r.label}</dt>
-                    <dd className="text-right font-semibold text-ink-900">
-                      {r.value ?? (
-                        <span className="font-normal text-ink-400">—</span>
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-
-            <div
-              ref={resultRef}
-              aria-live="polite"
-              className="border-t border-line-200 bg-white p-6 sm:p-8"
+        <div className="mb-8">
+          <SectionHeading
+            id="passport-fee-calculator-title"
+            eyebrow="Calculate Your Fees"
+            title="Passport Fee Calculator"
+            description="Select your application details to calculate the applicable government passport fee."
+          />
+        </div>
+        <div>
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-10">
+            <form
+              className="rounded-2xl border border-line-200 bg-white p-6 shadow-md sm:p-8"
+              aria-labelledby="fee-form-title"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (canCalculate) handleSubmit();
+              }}
             >
-              {fee ? (
-                <div className="rounded-xl border border-success/30 bg-success/5 p-5">
-                  <p className="flex items-center gap-2 text-small font-semibold text-success">
-                    <IndianRupee className="h-4 w-4" aria-hidden />
-                    Government Fees :
-                  </p>
-                  <p className="mt-1 text-h1 text-ink-900 tabular">
-                    ₹{fee.service_gov_amount.toLocaleString("en-IN")}
+              <div className="flex items-start gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-50 text-navy-700">
+                  <Calculator className="h-5 w-5" aria-hidden />
+                </span>
+                <div>
+                  <h2 id="fee-form-title" className="text-h3">
+                    Applicant details
+                  </h2>
+                  <p className="mt-1 text-small text-ink-500">
+                    Fields marked * are required. More options appear as you
+                    choose.
                   </p>
                 </div>
-              ) : (
-                <p className="text-small text-ink-500">
-                  Complete the required fields and select Calculate Fee to see
-                  the fee.
+              </div>
+
+              {error && (
+                <p
+                  role="alert"
+                  className="mt-6 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 text-small font-medium text-danger"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden
+                  />
+                  {error}
                 </p>
               )}
-            </div>
-          </aside>
+
+              <div className="mt-6 grid gap-5 md:grid-cols-2">
+                <SelectField
+                  id="fee-application-type"
+                  label="Application Type"
+                  required
+                  placeholder="Select Application Type"
+                  options={applicationTypeOptions}
+                  value={formData.applicationType}
+                  onChange={(e) =>
+                    updateField("applicationType", e.target.value)
+                  }
+                />
+                {showServiceType && (
+                  <SelectField
+                    id="fee-service-type"
+                    label="Type of Service"
+                    required
+                    placeholder="Select Service Type"
+                    options={serviceTypeOptions}
+                    value={formData.serviceType}
+                    onChange={(e) => updateField("serviceType", e.target.value)}
+                  />
+                )}
+              </div>
+
+              <div className="mt-6 space-y-6 border-t border-line-200 pt-6 empty:hidden">
+                {showAge && (
+                  <ChoiceGroup
+                    name="fee-age"
+                    legend="Applicant Age"
+                    required
+                    columns={3}
+                    options={ageOptions}
+                    value={formData.ageGroup}
+                    onChange={(v) => updateField("ageGroup", v)}
+                  />
+                )}
+
+                {showBooklet && (
+                  <ChoiceGroup
+                    name="fee-booklet"
+                    legend="Number of Pages"
+                    required
+                    options={bookletOptions}
+                    value={formData.bookletPages}
+                    onChange={(v) => updateField("bookletPages", v)}
+                  />
+                )}
+
+                {showValidity && (
+                  <ChoiceGroup
+                    name="fee-validity"
+                    legend="Validity"
+                    required
+                    options={validityOptions}
+                    value={formData.validity}
+                    onChange={(v) => updateField("validity", v)}
+                  />
+                )}
+
+                {showScheme && (
+                  <ChoiceGroup
+                    name="fee-scheme"
+                    legend="Scheme"
+                    required
+                    options={schemeOptions}
+                    value={formData.scheme}
+                    onChange={(v) => updateField("scheme", v)}
+                  />
+                )}
+              </div>
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  size="lg"
+                  className="sm:min-w-[200px]"
+                  disabled={!canCalculate}
+                >
+                  Calculate Fee
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={clearAll}
+                  iconLeft={<RotateCcw className="h-4 w-4" aria-hidden />}
+                >
+                  Clear
+                </Button>
+              </div>
+            </form>
+
+            {/* Result */}
+            <aside
+              aria-labelledby="fee-result-title"
+              className="overflow-hidden rounded-2xl border border-line-200 bg-paper-alt lg:sticky lg:top-28"
+            >
+              <div className="p-6 sm:p-8">
+                <h2 id="fee-result-title" className="text-h3">
+                  Fee summary
+                </h2>
+                <dl className="mt-5 divide-y divide-line-200 text-[0.9375rem]">
+                  {summary.map((r) => (
+                    <div
+                      key={r.label}
+                      className="flex items-baseline justify-between gap-4 py-2.5"
+                    >
+                      <dt className="text-ink-500">{r.label}</dt>
+                      <dd className="text-right font-semibold text-ink-900">
+                        {r.value ?? (
+                          <span className="font-normal text-ink-400">—</span>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+
+              <div
+                ref={resultRef}
+                aria-live="polite"
+                className="border-t border-line-200 bg-white p-6 sm:p-8"
+              >
+                {fee ? (
+                  <div className="rounded-xl border border-success/30 bg-success/5 p-5">
+                    <p className="flex items-center gap-2 text-small font-semibold text-success">
+                      <IndianRupee className="h-4 w-4" aria-hidden />
+                      Government Fees :
+                    </p>
+                    <p className="mt-1 text-h1 text-ink-900 tabular">
+                      ₹{fee.service_gov_amount.toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-small text-ink-500">
+                    Complete the required fields and select Calculate Fee to see
+                    the fee.
+                  </p>
+                )}
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
     </>

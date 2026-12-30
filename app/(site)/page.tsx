@@ -33,7 +33,9 @@ async function getSocialLinks(): Promise<string[]> {
         headers: {
           Accept: "application/json",
         },
-        cache: "no-store",
+        next: {
+          revalidate: 3600,
+        },
       },
     );
 

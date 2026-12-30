@@ -1,5 +1,4 @@
 import { mediaCoverage } from "./media";
-import { BLOG_ENABLED } from "@/lib/redesign/config/content";
 import type { NavLink, SiteStat } from "@/lib/redesign/types/site";
 
 /**
@@ -41,37 +40,37 @@ export const site = {
     mapUrl:
       "https://www.google.com/maps/search/?api=1&query=Second+Floor+Shop+No+227+Unique+Square+Opposite+Shubham+K+Mart+Singanpore+Road+Singanpore+Surat+Gujarat+395004",
   },
-  socials: [
-    {
-      label: "Facebook",
-      href: "https://www.facebook.com/profile.php?id=61576865822872",
-      icon: "facebook",
-    },
-    {
-      label: "Instagram",
-      href: "https://www.instagram.com/passportsuvidha_online/",
-      icon: "instagram",
-    },
-    { label: "X (Twitter)", href: "https://x.com/pass_suvidha", icon: "x" },
-    {
-      label: "LinkedIn",
-      href: "https://www.linkedin.com/company/107625710/",
-      icon: "linkedin",
-    },
-    {
-      label: "YouTube",
-      href: "https://www.youtube.com/@PassportSuvidha",
-      icon: "youtube",
-    },
-    {
-      label: "Pinterest",
-      href: "https://www.pinterest.com/passportsuvidha/",
-      icon: "pinterest",
-    },
-  ],
+  // socials: [
+  //   {
+  //     label: "Facebook",
+  //     href: "https://www.facebook.com/profile.php?id=61576865822872",
+  //     icon: "facebook",
+  //   },
+  //   {
+  //     label: "Instagram",
+  //     href: "https://www.instagram.com/passportsuvidha_online/",
+  //     icon: "instagram",
+  //   },
+  //   { label: "X (Twitter)", href: "https://x.com/pass_suvidha", icon: "x" },
+  //   {
+  //     label: "LinkedIn",
+  //     href: "https://www.linkedin.com/company/107625710/",
+  //     icon: "linkedin",
+  //   },
+  //   {
+  //     label: "YouTube",
+  //     href: "https://www.youtube.com/@PassportSuvidha",
+  //     icon: "youtube",
+  //   },
+  //   {
+  //     label: "Pinterest",
+  //     href: "https://www.pinterest.com/passportsuvidha/",
+  //     icon: "pinterest",
+  //   },
+  // ],
 } as const;
 
-export type SocialIcon = (typeof site.socials)[number]["icon"];
+// export type SocialIcon = (typeof site.socials)[number]["icon"];
 
 /** Compliance notice. Wording mirrors the current site's notice and Disclaimer page. */
 export const complianceNotice = {

@@ -8,6 +8,7 @@ import { Check, ExternalLink, ShieldAlert } from "lucide-react-redesign";
 import { DISCLAIMER_NOTICE } from "@/lib/redesign/config/disclaimerNotice";
 import { OFFICIAL_PORTAL_URL } from "@/lib/redesign/data/requirements";
 import { useDialog } from "@/lib/redesign/hooks/useDialog";
+import { useServices } from "@/lib/redesign/hooks/useServices";
 
 const readAck = () => {
   try {
@@ -55,6 +56,29 @@ export function DisclaimerNotice() {
   const [open, setOpen] = useState(false);
   const dismissed = useRef(false);
   const panelRef = useRef<HTMLDivElement>(null);
+
+  const { services, loading } = useServices();
+
+  const governmentFees = DISCLAIMER_NOTICE.governmentFees.map((item) => {
+    const dbService = services.find(
+      (service) => service.service_code === item.serviceCode,
+    );
+
+    return {
+      service: item.service,
+      amount: dbService
+        ? `₹${dbService.service_gov_amount.toLocaleString("en-IN")}`
+        : loading
+          ? "Loading..."
+          : "Unavailable",
+    };
+  });
+
+  const consultancyFee = services[0]
+    ? `₹${services[0].service_total_amount.toLocaleString("en-IN")}`
+    : loading
+      ? "Loading..."
+      : "Unavailable";
 
   useEffect(() => {
     if (!DISCLAIMER_NOTICE.enabled || readAck()) return;
@@ -161,7 +185,7 @@ export function DisclaimerNotice() {
                 Consultancy Fee
               </p>
               <p className="mt-1 text-[1.75rem] font-bold leading-none text-navy-900">
-                {DISCLAIMER_NOTICE.consultancyFee}
+                {consultancyFee}
               </p>
             </div>
             <div className="rounded-xl p-4 ring-1 ring-inset ring-line-200">
@@ -173,7 +197,7 @@ export function DisclaimerNotice() {
                   Applicable government passport fees
                 </caption>
                 <tbody className="divide-y divide-line-200">
-                  {DISCLAIMER_NOTICE.governmentFees.map((f) => (
+                  {governmentFees.map((f) => (
                     <tr key={f.service}>
                       <th
                         scope="row"
